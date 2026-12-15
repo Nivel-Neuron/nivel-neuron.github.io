@@ -554,8 +554,8 @@
     box-shadow: inset 0 0 30px rgba(30,139,255,.25);
     transition: border-color .2s, box-shadow .2s;
   }
-  .Player_Panel.p1 { clip-path: polygon(0 0, 88% 0, 100% 14%, 100% 100%, 0 100%); }
-  .Player_Panel.p2 { --accent: var(--p2); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 14%); }
+  .Player_Panel.p1 { clip-path: polygon(0 0, calc(100% - 64px) 0, 100% 96px, 100% 100%, 0 100%); }   /* 사선 크기 고정: 넓은 화면에서 각성 배지가 잘리지 않게 */
+  .Player_Panel.p2 { --accent: var(--p2); clip-path: polygon(64px 0, 100% 0, 100% 100%, 0 100%, 0 96px); }
   .Player_Panel.Is_Turn { border-color: var(--accent); box-shadow: inset 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 20px var(--accent); }
 
   .Panel_Head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--text); padding-bottom: 6px; }
@@ -1274,7 +1274,7 @@ document.querySelectorAll("[data-awake]").forEach(btn =>
 
 // ---------- 자동 업데이트 확인 ----------
 // 앱을 열거나 다시 화면에 띄울 때, 깃허브에 올라간 최신 파일의 버전과 비교
-const APP_VERSION = "20261215-1105";
+const APP_VERSION = "20261215-1110";
 async function Check_Update() {
   try {
     if (location.protocol === "file:") return;
