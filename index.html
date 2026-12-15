@@ -106,8 +106,11 @@
 
 
   /* ================= 공지사항 (지금은 버튼 모양만, 기능은 다음에) ================= */
+  /* 비공식 안내 (니벨아레나 IP 사용 가이드라인 6-③) */
+  #Home_Fan { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0 20px;
+    font-size: 16px; font-weight: 700; letter-spacing: .01em; color: #e2eeff; background: rgba(0, 8, 30, .88); border-bottom: 1px solid rgba(79,227,255,.45); white-space: nowrap; pointer-events: none; z-index: 2; }
   #Home_Credit { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 15px; color: var(--sub); opacity: 1; text-shadow: 0 1px 3px #000a; letter-spacing: .02em; pointer-events: none; }
-  #A_Btn { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 12px 30px; font-size: 19px; font-weight: 900; color: var(--text);
+  #A_Btn { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 12px 30px; font-size: 19px; font-weight: 900; color: var(--text);
     background: linear-gradient(180deg, #1d6fe8, #0a2f8a); border: 2px solid var(--neon); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); font-family: inherit; }
   #A_Btn:active, #A_Ok:active { filter: brightness(1.4); }
   #A_Dim { position: absolute; inset: 0; z-index: 41; background: rgba(0,6,24,.75); display: none; place-items: center; }
@@ -132,7 +135,7 @@
 
   /* ================= 홈 화면에 추가 ================= */
   /* 버튼 + 밑에 작은 설명 글씨 (앱 모드에서는 둘 다 숨김) */
-  #I_Wrap { position: absolute; top: 22px; left: 26px; display: none; flex-direction: column; align-items: center; gap: 6px; }
+  #I_Wrap { position: absolute; top: 48px; left: 26px; display: none; flex-direction: column; align-items: center; gap: 6px; }
   #I_Wrap.Show { display: flex; }
   #I_Cap { font-size: 14px; font-weight: 800; color: #8fd8ff; letter-spacing: .5px; text-shadow: 0 0 8px rgba(2,10,36,.9); white-space: nowrap; }
   #I_Btn { display: flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 19px; font-weight: 900; color: var(--text);
@@ -164,7 +167,7 @@
     clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); font-family: inherit; }
 
   /* ================= 안전 이용 안내 ================= */
-  #N_Btn { position: absolute; top: 22px; right: 26px; display: flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 19px; font-weight: 900; color: var(--text);
+  #N_Btn { position: absolute; top: 48px; right: 26px; display: flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 19px; font-weight: 900; color: var(--text);
     background: linear-gradient(180deg, #1d6fe8, #0a2f8a); border: 2px solid var(--neon); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); }
   #N_Btn:active, #N_Ok:active { filter: brightness(1.4); }
   #N_Dim { position: absolute; inset: 0; z-index: 40; background: rgba(0,6,24,.72); display: none; place-items: center; }
@@ -728,6 +731,7 @@
 <div id="App">
   <!-- 홈 화면: 대전 / 덱 만들기 / 리미트 레귤레이션 -->
   <section id="Home" class="Show">
+    <div id="Home_Fan">본 서비스는 (주)젬블로컴퍼니 및 각 참전 IP 원작사의 공식 서비스가 아닌 팬 제작 콘텐츠입니다</div>
     <button id="N_Btn">🛡 주의 사항</button>
     <div id="I_Wrap"><button id="I_Btn">📲 홈 화면에 추가</button><div id="I_Cap">[주소창 없이 전체 화면으로]</div></div>
     <button id="A_Btn">📢 공지사항</button>
@@ -1270,7 +1274,7 @@ document.querySelectorAll("[data-awake]").forEach(btn =>
 
 // ---------- 자동 업데이트 확인 ----------
 // 앱을 열거나 다시 화면에 띄울 때, 깃허브에 올라간 최신 파일의 버전과 비교
-const APP_VERSION = "20261211-0538";
+const APP_VERSION = "20261215-1015";
 async function Check_Update() {
   try {
     if (location.protocol === "file:") return;
