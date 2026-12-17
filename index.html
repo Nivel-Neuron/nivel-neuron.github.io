@@ -325,7 +325,9 @@
   .LV_Chg .O { padding: 4px 9px; border-radius: 4px; background: rgba(255,255,255,.14); color: #cfe3ff; border: 1px solid rgba(255,255,255,.3); }
   .LV_Chg .A { color: #ffd54f; font-size: 13px; }
   .LV_Chg .W { padding: 4px 10px; border-radius: 4px; }
-  .LV_Chg .Red { background: #d6223a; } .LV_Chg .Ora { background: #f08a2a; color: #2a1200; }
+  .LV_Chg .Red { background: #d6223a; } .LV_Chg .Ora { background: #f08a2a; color: #2a1200; } .LV_Chg .Yel { background: #f3b04a; color: #2a1a00; }
+  .LV_New { align-self: center; margin-left: 10px; padding: 4px 10px; border-radius: 4px; font-size: 15px; font-weight: 900; background: #8a3bd6; color: #fff; flex-shrink: 0; margin-right: 8px; }
+  .LV_New.Off { visibility: hidden; }
   .LV_P { display: flex; align-items: center; border-bottom: 1px solid rgba(79,227,255,.25); }
   .LV_P .PA, .LV_P .PB { flex: 1; min-width: 0; } .LV_P .LV_Row { border-right: none; }
   .LV_X { width: 56px; text-align: center; font-size: 26px; font-weight: 900; color: #ff6b81; flex-shrink: 0; }
@@ -1274,7 +1276,7 @@ document.querySelectorAll("[data-awake]").forEach(btn =>
 
 // ---------- 자동 업데이트 확인 ----------
 // 앱을 열거나 다시 화면에 띄울 때, 깃허브에 올라간 최신 파일의 버전과 비교
-const APP_VERSION = "20261215-1110";
+const APP_VERSION = "20261218-0120";
 async function Check_Update() {
   try {
     if (location.protocol === "file:") return;
@@ -1309,7 +1311,7 @@ document.getElementById("Btn_Home").addEventListener("click", () => Show_Home(tr
 // 새 업데이트는 맨 앞에 추가. 지금은 가장 최근 것 하나만 보여줌.
 // 글 안의 **굵게** 는 노란 글씨, [ ... ] 배열은 아래 단계 목록
 const ANNOUNCE = [
-  { date: "2026. 11. 25", title: "업데이트 내역", foot: ["26일 추가 패치. '덱 만들기' 화면에 필터링 추가", "26일 추가 패치. '덱 만들기' 화면에 덱 코드 기능 추가 (덱 코드 복사 · 불러오기)", "27일 추가 패치. '듀얼' 화면의 되돌리기 버튼을 재정 검색으로 변경 (공식 Q&A)"], secs: [
+  { date: "2026. 11. 25", title: "업데이트 내역", foot: ["26일 추가 패치. '덱 만들기' 화면에 필터링 추가", "26일 추가 패치. '덱 만들기' 화면에 덱 코드 기능 추가 (덱 코드 복사 · 불러오기)", "27일 추가 패치. '듀얼' 화면의 되돌리기 버튼을 재정 검색으로 변경 (공식 Q&A)", "12월 18일. 리미트 레귤레이션을 새 금제(2027년 1월 1일 적용)로 교체"], secs: [
     { h: "카드 상세 정보", items: [
       ["덱 만들기 · 카드 추가 화면에서 카드를 누르면 **카드 상세 정보** 창이 열려요", [
         "카드 이미지, 속성 · 종류 · 트리거 · 코스트 · 파워 · 히트 · IP",
@@ -2638,15 +2640,26 @@ const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
 // ---------- 리미트 레귤레이션 (공식 「금지·제한 카드 - 2026년 9월 7일」) ----------
 const LIMIT_REG = {
-  date: "2026. 09. 11",
-  ban: ["ST09-007", "BT05-003", "BT05-019", "BT05-027", "BT05-033", "BT05-044", "BT05-050", "BT05-072", "SB02-023"],
-  lim1: ["BT03-041", "SB01-014", "BT05-015", "SB01-005", "BT05-008", "ST08-014", "ST08-016", "ST09-013", "BT05-024", "BT05-036", "BT05-057"],
-  lim2: ["SB01-004", "BT05-065", "SB01-002"],
-  pairs: [["ST08-014", ["BT05-024"]], ["BT04-042", ["BT04-072", "BT04-073", "BT04-076"]]],
+  date: "2027. 01. 01",   // 공식 「금지·제한 카드 - 2026년 12월 17일」 (적용일 2027년 1월 1일)
+  ban: ["ST09-007", "BT05-019", "BT05-027", "BT05-044", "BT05-072"],
+  lim1: ["BT03-041", "SB01-005", "SB01-012", "SB01-013",
+         "ST08-014", "ST08-016", "BT05-003", "BT05-008", "BT05-015", "BT05-024", "BT05-033", "BT05-036", "BT05-050", "BT05-057", "SB02-023",
+         "ST10-017", "BT07-008", "BT07-038", "BT07-039"],
+  lim2: ["BT01-074", "SB01-002", "SB01-004", "SB01-014",
+         "PR01-001", "PR01-003", "PR01-009",
+         "ST09-013", "BT05-009", "BT05-018", "BT05-021", "BT05-055", "BT05-065", "SB02-015", "SB02-031",
+         "BT07-027", "BT07-034"],
+  // [카드 A, [같이 넣을 수 없는 카드들], 이번에 새로 지정됐는지]
+  pairs: [["BT04-025", ["PR01-004"], true], ["ST06-014", ["PR01-001", "PR01-003"], true], ["BT04-042", ["BT04-072", "BT04-073", "BT04-076"]],
+          ["ST08-014", ["BT05-024"]], ["BT05-003", ["BT05-008"], true], ["ST08-016", ["BT05-057", "SB02-023"], true],
+          ["SB02-015", ["BT05-003", "BT05-033", "BT05-050"], true], ["ST10-001", ["BT06-005", "BT06-011"], true]],
   // 이번에 바뀐 카드: 이전 상태
-  changed: { "ST09-007": "3장", "BT05-003": "3장", "BT05-019": "3장", "BT05-027": "3장", "BT05-033": "3장", "BT05-044": "페어", "BT05-050": "3장", "BT05-072": "페어", "SB02-023": "3장",
-             "ST08-014": "3장", "ST08-016": "페어", "ST09-013": "3장", "BT05-024": "3장", "BT05-036": "3장", "BT05-057": "페어" },
-  released: [["BT05-044", "BT05-072", "둘 다 금지로 이동"], ["ST08-016", "BT05-057", "둘 다 1장 제한으로 이동"]],
+  changed: { "BT05-003": "금지", "BT05-033": "금지", "BT05-050": "금지", "SB02-023": "금지",
+             "SB01-014": "1장", "ST09-013": "1장",
+             "SB01-012": "3장", "SB01-013": "3장", "ST10-017": "3장", "BT07-008": "3장", "BT07-038": "3장", "BT07-039": "3장",
+             "BT01-074": "3장", "PR01-001": "3장", "PR01-003": "3장", "PR01-009": "3장", "BT05-009": "3장", "BT05-018": "3장",
+             "BT05-021": "3장", "BT05-055": "3장", "SB02-015": "3장", "SB02-031": "3장", "BT07-027": "3장", "BT07-034": "3장" },
+  released: [],
 };
 // 카드별 최대 장수 (금지 0, 제한 1·2, 나머지 3)
 function Max_Copies(id) {
@@ -3337,15 +3350,15 @@ function Render_Limit() {
   const R = LIMIT_REG;
   document.getElementById("LV_DateTxt").textContent = R.date;
   const rows = (ids, f) => `<div class="LV_Rows">${ids.map(id => LV_Row(id, f(id))).join("")}</div>`;
-  const pairs = R.pairs.map(([a, bs]) => `<div class="LV_P"><div class="PA">${LV_Row(a)}</div><span class="LV_X">✕</span><div class="PB">${bs.map(b => LV_Row(b)).join("")}</div></div>`).join("");
+  const pairs = R.pairs.map(([a, bs, isNew]) => `<div class="LV_P"><div class="PA">${LV_Row(a)}</div><span class="LV_X">✕</span><div class="PB">${bs.map(b => LV_Row(b)).join("")}</div><span class="LV_New${isNew ? "" : " Off"}">신규</span></div>`).join("");
   const rel = R.released.map(([a, b, w]) => `<div class="LV_P"><div class="PA">${LV_Row(a)}</div><span class="LV_X G">✕</span><div class="PB">${LV_Row(b)}</div><span class="LV_Why">${w}</span></div>`).join("");
   document.getElementById("LV_Body").innerHTML =
     LV_Sec("#c41622", "<b>금지</b> 카드", R.ban.length + "장", rows(R.ban, id => LV_Chg(id, "금지", "Red"))) +
     LV_Sec("#e8792a", "<b>제한</b> 카드", R.lim1.length + "장", rows(R.lim1, id => LV_Chg(id, "1장", "Ora"))) +
-    LV_Sec("#d9a62a", "<b>준제한</b> 카드", R.lim2.length + "장", rows(R.lim2, () => "")) +
+    LV_Sec("#d9a62a", "<b>준제한</b> 카드", R.lim2.length + "장", rows(R.lim2, id => LV_Chg(id, "2장", "Yel"))) +
     LV_Sec("#8a3bd6", "<b>금지</b> 페어 · A와 B는 같은 덱에 넣을 수 없음", R.pairs.length + "조", pairs) +
-    LV_Sec("#1f9d6b", "<b>이번에 해제</b>된 금지 페어", R.released.length + "조", rel, "LV_Rel") +
-    `<div class="LV_Note">※ 공식 홈페이지 「금지·제한 카드 - 2026년 9월 7일」·「금지·제한 카드 설명 - 2026년 9월 8일」 기준 · 화살표는 이전 상태 ▶ 지금 상태</div>`;
+    (R.released.length ? LV_Sec("#1f9d6b", "<b>이번에 해제</b>된 금지 페어", R.released.length + "조", rel, "LV_Rel") : "") +
+    `<div class="LV_Note">※ 공식 홈페이지 「금지·제한 카드 - 2026년 12월 17일」·「금지·제한 카드 설명 - 2026년 12월 17일」 기준 · 2027년 1월 1일 적용 · 화살표는 이전 상태 ▶ 바뀐 상태</div>`;
 }
 function Show_Limit(show) {
   const v = document.getElementById("LimitView");
