@@ -594,6 +594,7 @@
   .Stat_Card { position: relative; }
   .Stat_Value { flex: 1; display: flex; align-items: center; }   /* 세 칸 숫자 높이 맞춤 */
   .Size_Card .Stat_Sub { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 18px; }
+  .Size_Card .Stat_Sub, .Over_Lab { display: none; }   /* 사이즈 칸 안의 "5 + 4 + 5" · "오버사이즈" 글씨 숨김 */
   .Over_Num { color: #ffd54f; font-weight: 900; }
   .Over_Lab { position: absolute; left: 0; right: 0; bottom: 122px; text-align: center; font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #ffd54f; }
   .Over_Pair button { background: linear-gradient(180deg, #2a5fb8, #10306f); border-color: rgba(255,213,79,.7); }
@@ -1290,7 +1291,7 @@ document.querySelectorAll("[data-awake]").forEach(btn =>
 
 // ---------- 자동 업데이트 확인 ----------
 // 앱을 열거나 다시 화면에 띄울 때, 깃허브에 올라간 최신 파일의 버전과 비교
-const APP_VERSION = "20261218-2000";
+const APP_VERSION = "20261218-2005";
 async function Check_Update() {
   try {
     if (location.protocol === "file:") return;
