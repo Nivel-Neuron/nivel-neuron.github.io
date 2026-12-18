@@ -141,6 +141,13 @@
   #I_Btn { display: flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 19px; font-weight: 900; color: var(--text);
     background: linear-gradient(180deg, #1d6fe8, #0a2f8a); border: 2px solid var(--neon); clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); font-family: inherit; }
   #I_Btn:active, #I_Ok:active { filter: brightness(1.4); }
+  /* 홈 화면에 추가: 노랗게 빛났다가 꺼졌다가 (눈에 잘 띄게) */
+  #I_Wrap.Show { animation: I_Glow 1.6s ease-in-out infinite; }
+  #I_Btn { position: relative; isolation: isolate; animation: I_Txt 1.6s linear infinite; }
+  #I_Btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #ffe27a, #ffb22e); opacity: 0; animation: I_Lamp 1.6s ease-in-out infinite; }
+  @keyframes I_Lamp { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @keyframes I_Txt { 0%, 24.9%, 75.1%, 100% { color: var(--text); } 25%, 75% { color: #2a1a00; } }   /* 노란 불이 반 넘게 켜졌을 때만 글씨를 어둡게 (중간 회색 방지) */
+  @keyframes I_Glow { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 14px rgba(255,213,79,.9)); } }
   #I_Dim { position: absolute; inset: 0; z-index: 41; background: rgba(0,6,24,.75); display: none; place-items: center; }
   #I_Dim.Show { display: grid; }
   #I_Box { width: 780px; padding: 28px 34px 24px; background: linear-gradient(180deg, #0b2a78, #061848); border: 2px solid var(--neon); box-shadow: 0 0 30px rgba(79,227,255,.35);
@@ -586,7 +593,12 @@
   .Stat_Card:not(.Size_Card) .Stat_Sub { display: none; }   /* 레벨·대미지의 회색 안내 글씨 숨김 */
   .Stat_Card { position: relative; }
   .Stat_Value { flex: 1; display: flex; align-items: center; }   /* 세 칸 숫자 높이 맞춤 */
-  .Size_Card .Stat_Sub { position: absolute; left: 0; right: 0; bottom: 55px; text-align: center; font-size: 18px; }
+  .Size_Card .Stat_Sub { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 18px; }
+  .Over_Num { color: #ffd54f; font-weight: 900; }
+  .Over_Lab { position: absolute; left: 0; right: 0; bottom: 122px; text-align: center; font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #ffd54f; }
+  .Over_Pair button { background: linear-gradient(180deg, #2a5fb8, #10306f); border-color: rgba(255,213,79,.7); }
+  .Size_Card.Is_Over { border-color: rgba(255,213,79,.8); box-shadow: inset 0 0 24px rgba(255,213,79,.18); }
+  .Size_Card.Is_Over .Stat_Value { color: #ffd54f; text-shadow: 0 0 16px rgba(255,213,79,.6); }
   .Stat_Sub { font-size: 12px; color: var(--sub); min-height: 15px; }
   .Btn_Pair { display: flex; gap: 6px; width: 100%; }
   .Btn_Pair button {
@@ -1054,7 +1066,7 @@ const LOSE_DAMAGE = 10;
 const SAVE_KEY = "Nivel_Counter_Landscape_Save";
 const NAMES = { p1: "PLAYER 01", p2: "PLAYER 02" };
 const SHORT = { p1: "P1", p2: "P2" };
-const LABEL = { level: "레벨", damage: "대미지", sizeMod: "사이즈 보정", fieldCost: "필드 코스트" };
+const LABEL = { level: "레벨", damage: "대미지", sizeMod: "오버사이즈", fieldCost: "필드 코스트" };
 
 // ---------- 상태 ----------
 function Make_Player() {
@@ -1084,7 +1096,7 @@ function Change_Value(id, key, delta) {
   let next = p[key] + delta;
   if (key === "level") next = Math.min(MAX_LEVEL, Math.max(1, next));
   if (key === "damage") next = Math.min(LOSE_DAMAGE, Math.max(0, next));
-  if (key === "fieldCost") next = Math.max(0, next);
+  if (key === "fieldCost" || key === "sizeMod") next = Math.max(0, next);   // 오버사이즈는 카드 효과로 늘어난 사이즈 (0 아래로 X)
   if (next === p[key]) return;
   p[key] = next;
   Add_Log(`${SHORT[id]} ${LABEL[key]} ${delta > 0 ? "+" : "−"}${Math.abs(delta)} → ${next}`);
@@ -1161,7 +1173,8 @@ function Build_Panel(id) {
         <div class="Stat_Label">SIZE</div>
         <div class="Stat_Value" data-ref="size">1</div>
         <div class="Stat_Sub" data-ref="sizeSub">레벨 + 대미지</div>
-        <div class="Btn_Pair" style="visibility:hidden"><button tabindex="-1">−</button></div>  <!-- 보정 버튼 삭제(오터치 방지), 칸 높이만 유지 -->
+        <div class="Over_Lab">오버사이즈</div>
+        <div class="Btn_Pair Over_Pair"><button data-act="sizeMod" data-d="-1">−</button><button data-act="sizeMod" data-d="1">+</button></div>
       </div>
     </div>
     <div class="Cost_Box">
@@ -1208,9 +1221,10 @@ function Render_Panel(id) {
   Ref(id, "damageCard").classList.toggle("Danger", p.damage >= 7);
 
   Ref(id, "size").textContent = size;
-  Ref(id, "sizeSub").textContent = p.sizeMod === 0
-    ? `${p.level} + ${p.damage}`
-    : `${p.level} + ${p.damage} ${p.sizeMod > 0 ? "+" : "−"} ${Math.abs(p.sizeMod)}(보정)`;
+  Ref(id, "sizeSub").innerHTML = p.sizeMod > 0
+    ? `${p.level} + ${p.damage} <b class="Over_Num">+ ${p.sizeMod}</b>`
+    : `${p.level} + ${p.damage}`;
+  Ref(id, "sizeSub").closest(".Size_Card").classList.toggle("Is_Over", p.sizeMod > 0);
 
   const awake = Ref(id, "awake");
   const isAwake = p.level >= p.awakeLevel;
@@ -1276,7 +1290,7 @@ document.querySelectorAll("[data-awake]").forEach(btn =>
 
 // ---------- 자동 업데이트 확인 ----------
 // 앱을 열거나 다시 화면에 띄울 때, 깃허브에 올라간 최신 파일의 버전과 비교
-const APP_VERSION = "20261218-1945";
+const APP_VERSION = "20261218-2000";
 async function Check_Update() {
   try {
     if (location.protocol === "file:") return;
@@ -3480,7 +3494,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (saved && saved.p1 && saved.p2) { state = Object.assign({ log: [], timerMs: 0 }, saved); loaded = true; }
 } catch (e) {}
-state.p1.sizeMod = 0; state.p2.sizeMod = 0;   // 보정 버튼이 없으니 항상 0
+for (const id of ["p1", "p2"]) if (!(state[id].sizeMod >= 0)) state[id].sizeMod = 0;   // 예전 저장값(음수 등) 정리
 Render_All();
 Fit_Screen();
 </script>
